@@ -1,0 +1,10 @@
+{
+  "permissions": {
+    "allow": [
+      "PowerShell(php -v)",
+      "PowerShell(composer --version)",
+      "PowerShell(Get-ChildItem \"c:\\\\xampp\\\\htdocs\\\\fs_temp\" | ForEach-Object { Move-Item $_.FullName \"c:\\\\xampp\\\\htdocs\\\\financeiro_soberano\\\\\" -Force }; Write-Host \"Movido com sucesso\")",
+      "PowerShell(& \"c:\\\\xampp\\\\mysql\\\\bin\\\\mysql.exe\" -u root -e \"CREATE DATABASE IF NOT EXISTS financeiro_soberano CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;\" 2>&1)"
+    ]
+  }
+}
