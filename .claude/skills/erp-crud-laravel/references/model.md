@@ -1,24 +1,24 @@
-# Template — Model
+# Template — Model (Laravel 8 + PHP 7.4)
 
 ```php
 <?php
 
 namespace Modules\{Modulo}\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Database\Eloquent\Builder;
-use Spatie\Activitylog\Traits\LogsActivity;
-use Spatie\Activitylog\LogOptions;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class {Entidade} extends Model
 {
-    use SoftDeletes, LogsActivity;
+    use SoftDeletes;
 
-    protected $table = '{prefixo}_{tabela}';
+    // Sempre declarar $table explicitamente — prefixo do módulo obrigatório
+    protected $table = '{prefixo_modulo}_{tabela}';
 
+    // Sempre $fillable explícito — nunca $guarded = []
     protected $fillable = [
         '{campo1}',
         '{campo2}',
@@ -32,18 +32,8 @@ class {Entidade} extends Model
         '{campo_json}'    => 'array',
     ];
 
-    // ── Auditoria ─────────────────────────────────────────────────────────────
-    protected static $recordEvents = ['created', 'updated', 'deleted'];
-
-    public function getActivitylogOptions(): LogOptions
-    {
-        return LogOptions::defaults()
-            ->logOnly(['{campo1}', '{campo2}', 'status'])
-            ->logOnlyDirty()
-            ->dontSubmitEmptyLogs();
-    }
-
     // ── Relacionamentos ───────────────────────────────────────────────────────
+
     public function {entidadePai}(): BelongsTo
     {
         return $this->belongsTo({EntidadePai}::class);
@@ -55,6 +45,7 @@ class {Entidade} extends Model
     }
 
     // ── Scopes ────────────────────────────────────────────────────────────────
+
     public function scopeAtivo(Builder $query): Builder
     {
         return $query->where('ativo', true);
@@ -69,9 +60,11 @@ class {Entidade} extends Model
 
 ## Regras de Model
 
-- Sempre declarar `$table` explicitamente com o prefixo do módulo
-- `$fillable` obrigatório — nunca usar `$guarded = []`
-- Campos sensíveis (senha, token) em `$hidden`
-- `LogsActivity` em toda entidade de negócio relevante
+- Sempre declarar `$table` com prefixo do módulo: `cadastro_`, `vendas_`, etc.
+- `$fillable` obrigatório — nunca `$guarded = []`
+- Campos sensíveis (tokens, senhas) em `$hidden`
+- `SoftDeletes` obrigatório em toda entidade de negócio
 - Regras de negócio nunca ficam no Model — ficam no Service
-- Accessors e Mutators apenas para transformações de formato, não de negócio
+- Accessors/Mutators apenas para transformações de formato, não de negócio
+- **Spatie Activitylog não instalado** — não usar `LogsActivity` nem `LogOptions`
+- **PHP 7.4**: sem constructor promotion, sem union types em assinatura

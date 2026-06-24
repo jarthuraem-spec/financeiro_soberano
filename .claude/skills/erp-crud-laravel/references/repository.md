@@ -1,12 +1,12 @@
-# Template — Repository
+# Template — Repository (Laravel 8 + MariaDB)
 
 ```php
 <?php
 
 namespace Modules\{Modulo}\Repositories;
 
-use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Modules\{Modulo}\Models\{Entidade};
 
 class {Entidade}Repository
@@ -16,11 +16,13 @@ class {Entidade}Repository
     {
         $query = {Entidade}::query();
 
-        // Busca por texto
+        // Busca por texto — usar LIKE (MariaDB com collation utf8mb4_unicode_ci é case-insensitive)
+        // NÃO usar ILIKE — isso é PostgreSQL
         if (! empty($filtros['busca'])) {
-            $query->where(function ($q) use ($filtros) {
-                $q->where('{campo_busca}', 'ilike', "%{$filtros['busca']}%")
-                  ->orWhere('{outro_campo}', 'ilike', "%{$filtros['busca']}%");
+            $busca = $filtros['busca'];
+            $query->where(function ($q) use ($busca) {
+                $q->where('{campo_busca}', 'like', '%' . $busca . '%')
+                  ->orWhere('{outro_campo}', 'like', '%' . $busca . '%');
             });
         }
 
@@ -29,13 +31,21 @@ class {Entidade}Repository
             $query->where('status', $filtros['status']);
         }
 
-        // Ordenação
-        $campo     = $filtros['ordem'] ?? '{campo_default}';
-        $direcao   = $filtros['direcao'] ?? 'asc';
+        // Filtro por boolean
+        if (isset($filtros['ativo'])) {
+            $query->where('ativo', (bool) $filtros['ativo']);
+        }
+
+        // Ordenação — validar campo para evitar injeção SQL
+        $camposPermitidos = ['{campo1}', '{campo2}', 'created_at'];
+        $campo   = in_array($filtros['sort'] ?? '', $camposPermitidos)
+                   ? $filtros['sort']
+                   : '{campo_default}';
+        $direcao = ($filtros['direction'] ?? 'asc') === 'desc' ? 'desc' : 'asc';
+
         $query->orderBy($campo, $direcao);
 
-        return $query->paginate($filtros['por_pagina'] ?? 20)
-                     ->withQueryString();
+        return $query->paginate($filtros['por_pagina'] ?? 15);
     }
 
     public function criar(array $dados): {Entidade}
@@ -51,7 +61,21 @@ class {Entidade}Repository
 
     public function deletar({Entidade} $entidade): void
     {
-        $entidade->delete();  // soft delete
+        $entidade->delete(); // soft delete automático com a trait
+    }
+
+    // Busca por ID — lança 404 se não encontrado
+    public function findOrFail(int $id): {Entidade}
+    {
+        return {Entidade}::findOrFail($id);
+    }
+
+    // Listagem sem paginação — apenas para selects/dropdowns
+    public function listarAtivos(): Collection
+    {
+        return {Entidade}::where('ativo', true)
+                          ->orderBy('{campo_default}')
+                          ->get();
     }
 }
 ```
@@ -59,7 +83,9 @@ class {Entidade}Repository
 ## Regras de Repository
 
 - Responsabilidade única: acesso a dados — sem regra de negócio
-- Sempre retornar paginado no `listarPorFiltros()` — nunca `get()` sem limite
-- Busca textual: usar `ilike` no PostgreSQL (case-insensitive)
-- `fresh()` após update para retornar dados atualizados do banco
-- Soft delete: `delete()` já usa soft delete se o model tem a trait
+- **MariaDB usa `LIKE`**, não `ILIKE` (PostgreSQL) — com `utf8mb4_unicode_ci` já é case-insensitive
+- Sempre retornar paginado no `listarPorFiltros()` — nunca `get()` sem limite em listagens
+- Validar `$campo` de ordenação contra lista branca — evitar injeção via query string
+- `fresh()` após `update()` para retornar dados atualizados do banco
+- Soft delete: `delete()` já usa soft delete se o model tem a trait `SoftDeletes`
+- `listarAtivos()` sem paginação apenas para selects — nunca para listagens grandes

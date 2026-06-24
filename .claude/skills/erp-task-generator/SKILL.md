@@ -1,22 +1,23 @@
 ---
 name: erp-task-generator
 description: >
-  Gera arquivos TASK-NNNNN-nome.md para o ERP Laravel seguindo o padrão do projeto.
-  Use esta skill sempre que o usuário pedir para criar uma task, plano de execução,
-  instrução para o Claude Code, ou quando mencionar "gera a task de", "cria a task
-  para", "preciso da task do", "task para o Claude Code". Também usar quando pedir
-  para documentar o que vai ser feito antes de executar.
+  Gera arquivos TASK-NNNNN-nome.md para o ERP Laravel 8 seguindo o padrão do
+  projeto com nwidart/laravel-modules. Use esta skill sempre que o usuário
+  pedir para criar uma task, plano de execução, instrução para o Claude Code,
+  ou quando mencionar "gera a task de", "cria a task para", "preciso da task
+  do", "task para o Claude Code". Também usar quando pedir para documentar o
+  que vai ser feito antes de executar.
 ---
 
-# ERP Task Generator — Skill
+# ERP Task Generator — Laravel 8 + Modules
 
 ## O que é uma Task
 
-Uma Task é um arquivo Markdown autocontido que descreve **o que fazer e como fazer**
-para o Claude Code executar sem precisar perguntar nada.
+Uma Task é um arquivo Markdown autocontido que descreve **o que fazer e como
+fazer** para o Claude Code executar sem precisar perguntar nada.
 
-Cada task é também um **registro histórico** — após executada, permanece em
-`docs/tasks/` como documentação do que foi construído e por quê.
+Cada task é também um **registro histórico** — após executada, permanece como
+documentação do que foi construído e por quê.
 
 ---
 
@@ -27,10 +28,9 @@ TASK-NNNNN-descricao-kebab-case.md
 ```
 
 - `NNNNN` = número sequencial com 5 dígitos, zero-padded: `00001`, `00002`...
-- `descricao` = nome curto em kebab-case descrevendo o que a task faz
 - Exemplos:
   - `TASK-00001-crud-cliente.md`
-  - `TASK-00002-relatorio-contas-pagar.md`
+  - `TASK-00002-livewire-relatorio-contas.md`
   - `TASK-00003-job-envio-email.md`
 
 ---
@@ -39,23 +39,20 @@ TASK-NNNNN-descricao-kebab-case.md
 
 ### Tasks de módulo específico
 ```
-Modules/{NomeModulo}/docs/tasks/TASK-NNNNN-descricao.md
+src/Modules/{NomeModulo}/docs/tasks/TASK-NNNNN-descricao.md
 ```
 A sequência numérica é **por módulo** — cada módulo começa do 00001.
 
-Exemplos:
 ```
 Modules/Cadastro/docs/tasks/
 ├── TASK-00001-crud-cliente.md
 ├── TASK-00002-crud-fornecedor.md
-└── TASK-00003-crud-produto.md
 
 Modules/Financeiro/docs/tasks/
 ├── TASK-00001-crud-conta-pagar.md
-└── TASK-00002-relatorio-fluxo-caixa.md
 ```
 
-### Tasks globais (arquitetura, infra, Core)
+### Tasks globais (infraestrutura, Core, arquitetura)
 ```
 src/docs/tasks/TASK-NNNNN-descricao.md
 ```
@@ -68,17 +65,16 @@ Sequência global independente dos módulos.
 Antes de escrever a task, extrair da conversa:
 
 1. **Qual módulo** — ex: Cadastro, Financeiro, Core, global
-2. **O que fazer** — CRUD, relatório, job, componente Vue, migration, etc.
+2. **O que fazer** — CRUD, Livewire component, job, migration, etc.
 3. **Entidade ou funcionalidade** — ex: Cliente, ContaPagar, EnvioEmail
-4. **O que já existe** — para não recriar (ler CLAUDE.md e spec.md do módulo)
-5. **Dependências** — o que precisa existir antes de executar esta task
-6. **Próximo número** — perguntar ao usuário ou inferir da sequência existente
+4. **O que já existe** — ler `Modules/NomeModulo/Models/` para não recriar
+5. **Dependências** — o que precisa existir antes de executar
+6. **Próximo número** — verificar `Modules/NomeModulo/docs/tasks/` ou perguntar
+7. **ADR-001** — entidade compartilhada? → módulo Cadastro
 
 ---
 
 ## Passo 2 — Estrutura obrigatória da Task
-
-Todo arquivo TASK deve seguir esta estrutura:
 
 ```markdown
 # Task: {Título descritivo}
@@ -94,83 +90,98 @@ Todo arquivo TASK deve seguir esta estrutura:
 
 ## Contexto
 
-{O que motivou essa task. Qual problema resolve. Referências a ADRs ou specs.}
+{O que motivou essa task. Qual problema resolve. Referência ao ADR se aplicável.}
 
 ## O que já existe — NÃO recriar
 
-{Lista do que já está implementado para o Claude Code não duplicar}
-
-- `NomeArquivo.php` ✅
-- `NomeComponente.vue` ✅
+- `Modules/NomeModulo/Models/NomeModel.php` ✅
+- `Modules/NomeModulo/Database/Migrations/xxxx_create_...php` ✅
 
 ## Dependências
 
-{O que precisa estar pronto antes de executar esta task}
-
-- [ ] TASK-NNNNN-outra-task.md concluída
+- [ ] Módulo NomeModulo criado via `php artisan module:make NomeModulo`
+- [ ] TASK-NNNNN-outra.md concluída
 - [ ] Migration X rodada
 
 ## Arquivos a criar / modificar
 
-{Árvore de arquivos com indicação de criar ou modificar}
-
-```
-Modules/NomeModulo/
-├── Models/
-│   └── NomeModel.php              ← criar
-└── Http/Controllers/
-    └── NomeController.php         ← modificar
-```
+src/Modules/NomeModulo/
+├── Database/Migrations/xxxx_create_nome_table.php     ← criar
+├── Models/NomeModel.php                               ← criar
+├── Policies/NomeModelPolicy.php                       ← criar
+├── Repositories/NomeModelRepository.php               ← criar
+├── Services/NomeModelService.php                      ← criar
+├── Http/Controllers/NomeModelController.php           ← criar
+├── Http/Livewire/NomeModel/NomeModelIndex.php         ← criar
+├── Http/Requests/StoreNomeModelRequest.php            ← criar
+├── Http/Requests/UpdateNomeModelRequest.php           ← criar
+├── Resources/views/livewire/nome-model/index.blade.php ← criar
+├── Routes/web.php                                     ← modificar
+└── Providers/NomeModuloServiceProvider.php            ← modificar
 
 ## Especificação detalhada
 
-{Conteúdo completo ou especificação precisa de cada arquivo.
-O Claude Code deve conseguir executar sem perguntar nada.}
+{Conteúdo completo de cada arquivo. O Claude Code executa sem perguntar nada.}
 
-### 1. NomeArquivo.php
+### 1. Migration
 
-{código completo ou especificação detalhada com regras}
+{código completo — classe nomeada, prefixo de módulo na tabela}
 
-### 2. NomeComponente.vue
+### 2. Model
 
-{código completo ou especificação detalhada}
+{código completo}
+
+### N. ...
 
 ## Ordem de execução
 
-1. {primeiro passo}
-2. {segundo passo}
-3. {terceiro passo}
+1. Verificar se o módulo existe: `php artisan module:list`
+2. Criar migration + rodar: `php artisan module:migrate NomeModulo`
+3. Criar Model + Factory
+4. Criar Policy + registrar no ServiceProvider
+5. Criar Repository
+6. Criar Service
+7. Criar FormRequests (Store + Update)
+8. Criar Controller
+9. Criar Livewire components + registrar no ServiceProvider
+10. Criar views Blade
+11. Adicionar rotas em `Modules/NomeModulo/Routes/web.php`
+12. Criar testes PHPUnit
+13. Rodar: `docker compose exec app php artisan test --filter=NomeTest`
 
 ## Verificação final
 
-- [ ] {item verificável 1}
-- [ ] {item verificável 2}
-- [ ] Testes passando: `php artisan test --filter={NomeTeste}`
+- [ ] `docker compose exec app php artisan module:migrate NomeModulo` sem erros
+- [ ] `docker compose exec app php artisan test --filter=NomeEntidadeTest` passando
+- [ ] GET /nome-modulo/nome-entidades retorna 200 (autenticado)
+- [ ] GET /nome-modulo/nome-entidades redireciona para /login (não autenticado)
+- [ ] POST com dados válidos persiste na tabela `nome_modulo_nome_entidades` (ex: `cadastro_clientes`)
+- [ ] POST com campo obrigatório ausente retorna erro de validação
+- [ ] DELETE registra `deleted_at` (soft delete — não apaga o registro)
 ```
 
 ---
 
 ## Passo 3 — Regras de qualidade da Task
 
-### A task deve ser autocontida
+### Autocontida
 O Claude Code não deve precisar perguntar nada para executar.
-Se precisaria perguntar, a task está incompleta.
 
-### Especifique valores exatos
+### Valores exatos
 ❌ "criar os campos necessários"
-✅ "criar os campos: `nome` (string 100, obrigatório), `cpf_cnpj` (string 18, único)"
+✅ "campos: `nome` (string 100, obrigatório), `cpf_cnpj` (string 18, único na tabela)"
 
-### Referencie o que já existe
-Sempre listar o que NÃO precisa ser criado — evita retrabalho e conflitos.
+### Restrições de stack obrigatórias em todo código da task
+- PHP 7.4: sem constructor promotion, sem named args, sem `str_contains`, sem enums
+- Migration: classe nomeada (não `return new class`)
+- Frontend: Blade + Livewire 2 + Alpine.js — sem Vue, Inertia, Vite
+- Testes: PHPUnit com `RefreshDatabase` — não Pest
+- Policy: Gate nativo — não Spatie Permission
 
-### Ordem de execução importa
-Listar passos em ordem de dependência:
-migration → model → policy → repository → service → request → controller → rotas → vue → testes → seeder
-
-### Verificação deve ser objetiva
+### Verificação objetiva
 ❌ "verificar se funciona"
 ✅ "GET /cadastro/clientes retorna 200 com lista paginada"
-✅ "criar cliente com CPF duplicado retorna erro 422"
+✅ "POST com CPF duplicado retorna 422 com erro no campo cpf_cnpj"
 
 ---
 
@@ -178,52 +189,49 @@ migration → model → policy → repository → service → request → contro
 
 ### CRUD completo
 Usar a skill `erp-crud-laravel` para gerar o conteúdo detalhado.
-A task de CRUD inclui: migration, model, policy, repository, service, requests, controller, rotas, vue (index + form), testes, seeder de permissions.
+Salvar em `Modules/NomeModulo/docs/tasks/TASK-NNNNN-crud-nome-entidade.md`.
 
-### Relatório PDF
-Estrutura: Job de geração + dompdf + rota de download + botão na tela.
-Seções: layout do PDF, dados necessários, fila utilizada (`documents`), como acionar.
+### Novo módulo (module:make)
+Incluir: comando de criação, configuração do ServiceProvider, registro em `config/modules.php`, primeira migration.
 
-### Job / Fila
-Estrutura: Job class, quando dispara, qual fila, retry policy, o que fazer em falha.
+### Livewire Component isolado (sem CRUD completo)
+Estrutura: classe Livewire, propriedades públicas, métodos, view blade.
 
-### Componente Vue
-Estrutura: props, emits, comportamento, visual (ASCII wireframe), como usar.
+### Job
+Estrutura: classe Job, quando dispara, timeout, o que faz, como testar.
+Driver atual: `sync` em dev. Não assumir Redis/Horizon instalados.
 
-### Migration
-Estrutura: campos, tipos, índices, FKs, rollback. Lembrar que migrations são imutáveis.
-
-### Configuração / Infra
-Estrutura: arquivos a modificar, valores exatos, como verificar que funcionou.
+### Migration nova (tabela existente)
+Estrutura: campos a adicionar, índices, rollback. Lembrar: imutável após rodar.
 
 ---
 
-## Passo 5 — Checklist antes de entregar a task
+## Passo 5 — Checklist antes de entregar
 
 - [ ] Título claro e descritivo
 - [ ] Número sequencial correto para o módulo/escopo
-- [ ] Status marcado como 🔴 Pendente
+- [ ] Status 🔴 Pendente
+- [ ] Módulo identificado + caminho de destino informado
 - [ ] Seção "O que já existe" preenchida
-- [ ] Dependências listadas
+- [ ] Dependências listadas (incluindo `module:make` se módulo novo)
 - [ ] Árvore de arquivos completa
-- [ ] Especificação detalhada o suficiente para executar sem perguntas
-- [ ] Ordem de execução correta (respeita dependências)
+- [ ] Especificação detalhada para executar sem perguntas
+- [ ] PHP 7.4 em todos os exemplos de código
+- [ ] Ordem de execução correta
 - [ ] Verificação com itens objetivos e testáveis
-- [ ] Caminho de destino informado ao usuário: `Modules/X/docs/tasks/TASK-NNNNN-x.md`
 
 ---
 
 ## Exemplo de saída
 
-Quando o usuário pedir "cria a task para o CRUD de Cliente no módulo Cadastro",
-a skill deve:
+Quando o usuário pedir "cria a task para o CRUD de Cliente no módulo Cadastro":
 
-1. Perguntar qual é o próximo número (ou sugerir 00001 se for o primeiro)
-2. Perguntar os campos da entidade se não foram informados
-3. Gerar o arquivo completo seguindo a estrutura acima
-4. Informar onde salvar: `Modules/Cadastro/docs/tasks/TASK-00001-crud-cliente.md`
-5. Sugerir commitar após salvar:
+1. Verificar se existe `Modules/Cadastro/docs/tasks/` e qual o próximo número
+2. Confirmar campos da entidade (ou perguntar se não informados)
+3. Gerar arquivo completo
+4. Informar: salvar em `src/Modules/Cadastro/docs/tasks/TASK-00001-crud-cliente.md`
+5. Sugerir:
    ```bash
-   git add Modules/Cadastro/docs/tasks/
+   git add src/Modules/Cadastro/docs/tasks/
    git commit -m "docs(cadastro): task CRUD cliente"
    ```

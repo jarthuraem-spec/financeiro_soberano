@@ -1,4 +1,4 @@
-# Template — Controller
+# Template — Controller (Laravel 8 + PHP 7.4 + Blade/Livewire)
 
 ```php
 <?php
@@ -6,132 +6,129 @@
 namespace Modules\{Modulo}\Http\Controllers;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Http\RedirectResponse;
-use Inertia\Inertia;
-use Inertia\Response;
 use Modules\{Modulo}\Http\Requests\Store{Entidade}Request;
 use Modules\{Modulo}\Http\Requests\Update{Entidade}Request;
 use Modules\{Modulo}\Models\{Entidade};
-use Modules\{Modulo}\Repositories\{Entidade}Repository;
 use Modules\{Modulo}\Services\{Entidade}Service;
 
+// PHP 7.4: sem constructor promotion
 class {Entidade}Controller extends Controller
 {
-    public function __construct(
-        private {Entidade}Service    $service,
-        private {Entidade}Repository $repository,
-    ) {}
+    private {Entidade}Service $service;
 
-    public function index(): Response
+    public function __construct({Entidade}Service $service)
+    {
+        $this->service = $service;
+    }
+
+    // Retorna view que embute o componente Livewire de listagem
+    public function index()
     {
         $this->authorize('viewAny', {Entidade}::class);
 
-        $filtros   = request()->only(['busca', 'status', 'ordem', 'direcao']);
-        $registros = $this->repository->listarPorFiltros($filtros);
-
-        return Inertia::render('{Modulo}/{Entidade}s/Index', [
-            'registros' => $registros,
-            'filtros'   => $filtros,
-        ]);
+        return view('{modulo}::livewire.{entidade}.wrapper-index');
     }
 
-    public function create(): Response
+    public function create()
     {
         $this->authorize('create', {Entidade}::class);
 
-        return Inertia::render('{Modulo}/{Entidade}s/Form', [
-            'registro' => null,
-            // props adicionais para selects/dropdowns
-        ]);
+        return view('{modulo}::livewire.{entidade}.wrapper-form');
     }
 
-    public function store(Store{Entidade}Request $request): RedirectResponse
+    // authorize() já feito no Store{Entidade}Request::authorize()
+    public function store(Store{Entidade}Request $request)
     {
-        $this->authorize('create', {Entidade}::class);
-
         try {
             $this->service->criar($request->validated());
         } catch (\DomainException $e) {
-            return back()->with('error', $e->getMessage());
+            return back()->withInput()->with('error', $e->getMessage());
         }
 
         return redirect()->route('{modulo}.{entidade}s.index')
                          ->with('success', '{Entidade} criado com sucesso.');
     }
 
-    public function edit({Entidade} $entidade): Response
+    public function edit({Entidade} ${entidade})
     {
-        $this->authorize('update', $entidade);
+        $this->authorize('update', ${entidade});
 
-        return Inertia::render('{Modulo}/{Entidade}s/Form', [
-            'registro' => $entidade,
+        return view('{modulo}::livewire.{entidade}.wrapper-form', [
+            '{entidade}' => ${entidade},
         ]);
     }
 
-    public function update(Update{Entidade}Request $request, {Entidade} $entidade): RedirectResponse
+    // authorize() já feito no Update{Entidade}Request::authorize()
+    public function update(Update{Entidade}Request $request, {Entidade} ${entidade})
     {
-        $this->authorize('update', $entidade);
-
         try {
-            $this->service->atualizar($entidade, $request->validated());
+            $this->service->atualizar(${entidade}, $request->validated());
         } catch (\DomainException $e) {
-            return back()->with('error', $e->getMessage());
+            return back()->withInput()->with('error', $e->getMessage());
         }
 
         return redirect()->route('{modulo}.{entidade}s.index')
                          ->with('success', '{Entidade} atualizado com sucesso.');
     }
 
-    public function destroy({Entidade} $entidade): RedirectResponse
+    public function destroy({Entidade} ${entidade})
     {
-        $this->authorize('delete', $entidade);
+        $this->authorize('delete', ${entidade});
 
         try {
-            $this->service->deletar($entidade);
+            $this->service->deletar(${entidade});
         } catch (\DomainException $e) {
             return redirect()->route('{modulo}.{entidade}s.index')
                              ->with('error', $e->getMessage());
         }
 
         return redirect()->route('{modulo}.{entidade}s.index')
-                         ->with('success', '{Entidade} removido com sucesso.');
+                         ->with('success', '{Entidade} excluído com sucesso.');
     }
+}
+```
+
+## Template — Rotas do Módulo
+
+```php
+<?php
+// Modules/{Modulo}/Routes/web.php
+
+use Illuminate\Support\Facades\Route;
+use Modules\{Modulo}\Http\Controllers\{Entidade}Controller;
+
+Route::middleware(['auth'])
+     ->prefix('{modulo}')
+     ->name('{modulo}.')
+     ->group(function () {
+         Route::resource('{entidade}s', {Entidade}Controller::class);
+     });
+```
+
+## Registro do Livewire no ServiceProvider
+
+```php
+// Modules/{Modulo}/Providers/{Modulo}ServiceProvider.php
+use Livewire\Livewire;
+
+public function boot(): void
+{
+    Livewire::component('{modulo}.{entidade}-index',
+        \Modules\{Modulo}\Http\Livewire\{Entidade}\{Entidade}Index::class);
+
+    Livewire::component('{modulo}.{entidade}-form',
+        \Modules\{Modulo}\Http\Livewire\{Entidade}\{Entidade}Form::class);
 }
 ```
 
 ## Regras de Controller
 
-- **Thin** — só recebe, delega ao Service/Repository, responde
+- **Thin** — só recebe, delega ao Service, responde
 - Nunca colocar regra de negócio no controller
-- `authorize()` em todo método — nunca confiar só no middleware de rota
-- Capturar `DomainException` do Service e converter em flash de erro
+- `$this->authorize()` em métodos sem FormRequest (`index`, `edit`, `destroy`)
+- Store e Update: authorize() fica no FormRequest — não duplicar no controller
+- Capturar `\DomainException` do Service e converter em flash de erro
 - Sempre usar `$request->validated()` — nunca `$request->all()`
-
----
-
-# Template — Rotas
-
-```php
-// Em Modules/{Modulo}/routes/web.php
-
-Route::middleware(['auth', 'permission:{modulo}.{entidade}s.visualizar'])
-     ->prefix('{modulo}')
-     ->name('{modulo}.')
-     ->group(function () {
-
-         Route::resource('{entidade}s', {Entidade}Controller::class)
-              ->except(['show'])
-              ->middleware([
-                  'store'   => 'permission:{modulo}.{entidade}s.criar',
-                  'update'  => 'permission:{modulo}.{entidade}s.editar',
-                  'destroy' => 'permission:{modulo}.{entidade}s.excluir',
-              ]);
-     });
-```
-
-## Regras de Rotas
-
-- Prefixo = nome do módulo em kebab-case
-- `except(['show'])` — detalhe geralmente abre em modal no ERP
-- Middleware de permission granular por método (store/update/destroy)
-- Nunca expor rotas sem `auth`
+- Retornar Blade views — **não usar `Inertia::render()`**
+- **PHP 7.4**: sem constructor promotion — declarar `private` separado
+- **Sem middleware `permission:`** — Spatie Permission não está instalado
