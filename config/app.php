@@ -58,6 +58,8 @@ return [
 
     'mix_url' => env('MIX_URL', env('ASSET_URL', null)),
 
+    'empresa' => env('APP_EMPRESA', 'Soberano'),
+
     /*
     |--------------------------------------------------------------------------
     | Application Timezone

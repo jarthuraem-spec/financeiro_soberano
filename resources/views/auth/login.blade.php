@@ -13,7 +13,7 @@
                               d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
                     </svg>
                 </div>
-                <span class="text-xl font-bold text-white">Financeiro <span class="text-indigo-300">Soberano</span></span>
+                <span class="text-xl font-bold text-white">Financeiro <span class="text-indigo-300">{{ config('app.empresa') }}</span></span>
             </div>
 
             {{-- Tagline --}}
@@ -43,7 +43,7 @@
             </div>
 
             {{-- Footer do painel --}}
-            <p class="text-xs text-indigo-400">© {{ date('Y') }} Financeiro Soberano</p>
+            <p class="text-xs text-indigo-400">© {{ date('Y') }} Financeiro {{ config('app.empresa') }}</p>
         </div>
 
         {{-- ── PAINEL DIREITO (formulário) ──────────────────────────────── --}}
@@ -58,7 +58,7 @@
                                   d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
                         </svg>
                     </div>
-                    <span class="text-lg font-bold text-gray-900">Financeiro <span class="text-indigo-600">Soberano</span></span>
+                    <span class="text-lg font-bold text-gray-900">Financeiro <span class="text-indigo-600">{{ config('app.empresa') }}</span></span>
                 </div>
 
                 <h1 class="text-2xl font-extrabold text-gray-900 mb-1">Bem-vindo de volta</h1>

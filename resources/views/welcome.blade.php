@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Financeiro Soberano — Gestão Financeira Empresarial</title>
+    <title>Financeiro {{ config('app.empresa') }} — Gestão Financeira Empresarial</title>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap">
     <link rel="stylesheet" href="{{ mix('css/app.css') }}">
     <style>
@@ -27,7 +27,7 @@
                                   d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
                         </svg>
                     </div>
-                    <span class="text-lg font-bold text-gray-900">Financeiro <span class="text-indigo-600">Soberano</span></span>
+                    <span class="text-lg font-bold text-gray-900">Financeiro <span class="text-indigo-600">{{ config('app.empresa') }}</span></span>
                 </div>
 
                 {{-- Links --}}
@@ -268,7 +268,7 @@
                               d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
                     </svg>
                 </div>
-                <span class="text-sm font-semibold text-white">Financeiro Soberano</span>
+                <span class="text-sm font-semibold text-white">Financeiro {{ config('app.empresa') }}</span>
             </div>
             <p class="text-xs text-gray-500">Gestão financeira empresarial — © {{ date('Y') }}</p>
             @guest

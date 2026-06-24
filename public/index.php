@@ -5,6 +5,26 @@ use Illuminate\Http\Request;
 
 define('LARAVEL_START', microtime(true));
 
+// DEBUG — remove após diagnóstico
+error_log('[FS] METHOD=' . ($_SERVER['REQUEST_METHOD'] ?? '?')
+    . ' URI='    . ($_SERVER['REQUEST_URI']   ?? '?')
+    . ' REDIR='  . ($_SERVER['REDIRECT_URL']  ?? '-')
+    . ' RDSTAT=' . ($_SERVER['REDIRECT_STATUS'] ?? '-'));
+
+// Corrige REQUEST_URI quando o Apache faz redirect interno para index.php.
+if (isset($_SERVER['REDIRECT_URL'])) {
+    $uri = $_SERVER['REDIRECT_URL'];
+    if (!empty($_SERVER['QUERY_STRING'])) {
+        $uri .= '?' . $_SERVER['QUERY_STRING'];
+    }
+    $_SERVER['REQUEST_URI'] = $uri;
+} elseif (isset($_SERVER['REQUEST_URI']) && preg_match('#(.*)/index\.php(/.*)?(\?.*)?$#', $_SERVER['REQUEST_URI'], $m)) {
+    $_SERVER['REQUEST_URI'] = ($m[1] ?: '') . ($m[2] ?? '') . ($m[3] ?? '');
+    if ($_SERVER['REQUEST_URI'] === '' || $_SERVER['REQUEST_URI'][0] !== '/') {
+        $_SERVER['REQUEST_URI'] = '/' . $_SERVER['REQUEST_URI'];
+    }
+}
+
 /*
 |--------------------------------------------------------------------------
 | Check If Application Is Under Maintenance

@@ -39,7 +39,7 @@
                         </div>
                         <span class="text-white font-bold text-sm whitespace-nowrap transition-all duration-300"
                               :class="sidebarOpen ? 'opacity-100 max-w-xs' : 'opacity-0 max-w-0'">
-                            Financeiro Soberano
+                            Financeiro {{ config('app.empresa') }}
                         </span>
                     </a>
                 </div>
